@@ -209,6 +209,8 @@ def test_validate_counts_every_look_then_freeze_and_test_once(draws, tmp_path):
     quest.validate(past, top=2)
     report = quest.report()
     assert report["held_out"]["programs_looked_at"] == 4
+    signatures = [Quest._signature(row["train"]) for row in quest.read_lines("validations.jsonl")]
+    assert len(set(signatures)) == len(signatures)  # look-alike programs are shown once
     assert report["held_out"]["p_corrected_for_m"] >= report["held_out"]["p_best_one_program"]
     frozen = quest.freeze(past, None, test_draws=5)
     with pytest.raises(ValueError, match="frozen"):

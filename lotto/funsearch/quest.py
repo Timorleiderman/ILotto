@@ -338,7 +338,15 @@ class Quest:
         if len(draws) < split["valid_stop"]:
             raise ValueError("The archive is shorter than this run's split")
         done = {row["sha"] for row in self.read_lines("validations.jsonl")}
-        ranked = self.scan(top=top, exclude=frozenset(done))["top"]
+        # Many evolved programs differ only in code that never runs. Programs whose training
+        # results are identical almost surely predict alike, so only the first of each is shown.
+        seen = {self._signature(row["train"]) for row in self.read_lines("validations.jsonl")}
+        ranked = []
+        for record in self.scan(top=top * 50, exclude=frozenset(done))["top"]:
+            signature = self._signature(record["scores"])
+            if signature not in seen and len(ranked) < top:
+                seen.add(signature)
+                ranked.append(record)
         targets = list(range(split["train_stop"], split["valid_stop"]))
         rows = []
         for record in ranked[:top]:
@@ -352,6 +360,10 @@ class Quest:
             self.append_line("validations.jsonl", row)
             rows.append(row)
         return rows
+
+    @staticmethod
+    def _signature(scores: dict) -> tuple:
+        return scores["total_matches"], tuple(scores["match_counts"]), scores["strong_hits"]
 
     # --- 3. freeze, 4. the future-draw test --------------------------------------------------------
 
