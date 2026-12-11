@@ -28,6 +28,7 @@ Everything lives in one run directory, by default under ``results/``:
 from __future__ import annotations
 
 import hashlib
+import heapq
 import json
 import random
 import threading
@@ -184,6 +185,41 @@ class Quest:
     def candidates(self) -> dict[str, dict]:
         return {record["sha"]: record for record in self.read_lines("candidates.jsonl")}
 
+    def _candidate_lines(self):
+        path = self.path("candidates.jsonl")
+        if path.exists():
+            with path.open(encoding="utf-8") as stream:
+                for line in stream:
+                    if line.strip():
+                        yield line
+
+    def known_shas(self) -> set[str]:
+        """Every program already tried, read without parsing each line (a run can hold millions)."""
+        shas = set()
+        for line in self._candidate_lines():
+            shas.add(line[9:73] if line.startswith('{"sha": "') else json.loads(line)["sha"])
+        return shas
+
+    def scan(self, top: int = 0, exclude: frozenset = frozenset(), want: frozenset = frozenset()) -> dict:
+        """One pass over every program: status counts, the ``top`` best by training score
+        (skipping ``exclude``), and the full records of the programs in ``want``."""
+        statuses: dict[str, int] = {}
+        best: list = []
+        found: dict[str, dict] = {}
+        for n, line in enumerate(self._candidate_lines()):
+            record = json.loads(line)
+            statuses[record["status"]] = statuses.get(record["status"], 0) + 1
+            if record["sha"] in want:
+                found[record["sha"]] = record
+            if top and record["status"] == "ok" and record["sha"] not in exclude:
+                key = (record["scores"]["total_matches"], -record["constant_bits"], -n)
+                if len(best) < top:
+                    heapq.heappush(best, (key, record))
+                elif key > best[0][0]:
+                    heapq.heapreplace(best, (key, record))
+        ranked = [record for _, record in sorted(best, key=lambda item: item[0], reverse=True)]
+        return {"statuses": statuses, "distinct": sum(statuses.values()), "top": ranked, "records": found}
+
     # --- 1. search -------------------------------------------------------------------------------
 
     def search(self, draws: list[Draw], proposer, iterations: int, *, workers: int = 1, n_islands: int = 4,
@@ -196,11 +232,12 @@ class Quest:
         split = manifest["split"]
         train_draws = draws[: split["train_stop"]]
         targets = list(range(split["train_start"], split["train_stop"]))
-        records = self.candidates()
+        records = self.known_shas()  # only the identities: a run can hold millions of programs
         state = self.read_json("state.json") or {"proposals": 0, "sessions": []}
-        entries = {sha: Entry(sha, r["source"], r["scores"]["mean_matches"], r["constant_bits"])
-                   for sha, r in records.items() if r["status"] == "ok"}
         database_state = self.read_json("database.json")
+        in_database = frozenset(sha for island in (database_state or {}).get("islands", []) for sha in island)
+        entries = {sha: Entry(sha, r["source"], r["scores"]["mean_matches"], r["constant_bits"])
+                   for sha, r in self.scan(want=in_database)["records"].items() if r["status"] == "ok"}
         database = (Database.from_json(database_state, entries) if database_state
                     else Database(n_islands))
         seed_sha = program_sha(SEED_PROGRAM)
@@ -209,7 +246,7 @@ class Quest:
                                     island=None, parents=[], proposer="seed")
             if record["status"] != "ok":
                 raise RuntimeError(f"The seed program failed: {record.get('reason')}")
-            records[seed_sha] = record
+            records.add(seed_sha)
             entries[seed_sha] = Entry(seed_sha, record["source"], record["scores"]["mean_matches"],
                                       record["constant_bits"])
         if not database_state:
@@ -249,7 +286,7 @@ class Quest:
                                     pool=pool)
             with self._lock:
                 in_flight.discard(sha)
-                records[sha] = record
+                records.add(sha)
                 counts["new"] += 1
                 if record["status"] == "ok":
                     counts["ok"] += 1
@@ -301,8 +338,7 @@ class Quest:
         if len(draws) < split["valid_stop"]:
             raise ValueError("The archive is shorter than this run's split")
         done = {row["sha"] for row in self.read_lines("validations.jsonl")}
-        ranked = sorted((r for r in self.candidates().values() if r["status"] == "ok" and r["sha"] not in done),
-                        key=lambda r: (-r["scores"]["total_matches"], r["constant_bits"]))
+        ranked = self.scan(top=top, exclude=frozenset(done))["top"]
         targets = list(range(split["train_stop"], split["valid_stop"]))
         rows = []
         for record in ranked[:top]:
@@ -334,7 +370,7 @@ class Quest:
             champion = matching[0]
         else:
             champion = max(validated, key=lambda r: (r["valid"]["total_matches"], r["train"]["total_matches"]))
-        source = self.candidates()[champion["sha"]]["source"]
+        source = self.scan(want=frozenset({champion["sha"]}))["records"][champion["sha"]]["source"]
         frozen = {
             "frozen_at_utc": now(), "sha": champion["sha"], "source": source,
             "archive_draws": len(draws), "archive_last_date": iso(draws[-1]),
@@ -377,20 +413,17 @@ class Quest:
 
     def report(self) -> dict:
         manifest = self.manifest()
-        records = list(self.candidates().values())
-        ok = [r for r in records if r["status"] == "ok"]
-        statuses = {}
-        for r in records:
-            statuses[r["status"]] = statuses.get(r["status"], 0) + 1
+        scan = self.scan(top=1)
+        statuses = scan["statuses"]
         split = manifest["split"]
         n_train = split["train_stop"] - split["train_start"]
         n_valid = split["valid_stop"] - split["train_stop"]
         report = {"version": VERSION, "written_at_utc": now(), "split": split,
-                  "programs": {"distinct": len(records), **statuses},
+                  "programs": {"distinct": scan["distinct"], **statuses},
                   "sessions": (self.read_json("state.json") or {}).get("sessions", [])}
-        if ok:
-            best = max(ok, key=lambda r: (r["scores"]["total_matches"], -r["constant_bits"]))
-            k = len(ok)
+        if scan["top"]:
+            best = scan["top"][0]
+            k = statuses["ok"]
             report["training"] = {
                 "best_sha": best["sha"], "best": best["scores"],
                 "chance_best_of_k_median_mean": round(scoring.best_of_m_quantile(n_train, k, 0.5) / n_train, 4),
