@@ -1,6 +1,6 @@
 {
   "version": "funsearch-generators-v1",
-  "written_at_utc": "2026-12-11T09:38:54+00:00",
+  "written_at_utc": "2026-12-11T11:06:48+00:00",
   "split": {
     "train_start": 0,
     "train_stop": 1364,
@@ -15,9 +15,9 @@
     ]
   },
   "programs": {
-    "distinct": 1905187,
-    "ok": 1879045,
-    "error": 26142
+    "distinct": 2658996,
+    "ok": 2628227,
+    "error": 30769
   },
   "sessions": [
     {
@@ -109,30 +109,45 @@
       "new": 640357,
       "ok": 631544,
       "usage": {}
+    },
+    {
+      "started_at_utc": "2026-12-11T09:39:21+00:00",
+      "proposer": "mutation",
+      "requested_proposals": 1000000,
+      "workers": 4,
+      "seed": 0,
+      "finished_at_utc": "2026-12-11T11:06:33+00:00",
+      "elapsed_seconds": 5232.2,
+      "proposed": 1000000,
+      "duplicate": 246191,
+      "failed_proposals": 0,
+      "new": 753809,
+      "ok": 749182,
+      "usage": {}
     }
   ],
   "training": {
-    "best_sha": "71d7e0bdebd0749a9f4804776e7ac1ba3944f3ed0192d8767f523b2fd04938f2",
+    "best_sha": "becf9bda9ba71791a15b15fa8dc70a2472505d7e81f02b8683f087639579f977",
     "best": {
       "draws": 1364,
-      "total_matches": 1516,
-      "mean_matches": 1.1114,
+      "total_matches": 1528,
+      "mean_matches": 1.1202,
       "chance_mean": 0.973,
       "match_counts": [
-        371,
-        569,
-        337,
-        75,
-        12,
+        358,
+        578,
+        344,
+        74,
+        10,
         0,
         0
       ],
-      "strong_hits": 244,
-      "p_one_program": 9.875950564249824e-10,
-      "strong_p_one_program": 0.00012862926517398442
+      "strong_hits": 195,
+      "p_one_program": 9.076586023397198e-11,
+      "strong_p_one_program": 0.5073480442374008
     },
-    "chance_best_of_k_median_mean": 1.0865,
-    "chance_best_of_k_95_mean": 1.0982,
+    "chance_best_of_k_median_mean": 1.088,
+    "chance_best_of_k_95_mean": 1.099,
     "note": "Training scores are selected on and evolved programs are not independent, so the chance-of-k figures only show how high the best training score is expected to climb by luck. The held-out window is the test."
   },
   "held_out": {
