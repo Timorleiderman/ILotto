@@ -1,6 +1,6 @@
 {
   "version": "funsearch-generators-v1",
-  "written_at_utc": "2026-12-11T17:17:04+00:00",
+  "written_at_utc": "2026-12-11T19:00:32+00:00",
   "split": {
     "train_start": 0,
     "train_stop": 1364,
@@ -15,9 +15,9 @@
     ]
   },
   "programs": {
-    "distinct": 5471128,
-    "ok": 5431071,
-    "error": 40057
+    "distinct": 6218232,
+    "ok": 6176040,
+    "error": 42192
   },
   "sessions": [
     {
@@ -184,30 +184,45 @@
       "new": 699730,
       "ok": 697461,
       "usage": {}
+    },
+    {
+      "started_at_utc": "2026-12-11T17:18:20+00:00",
+      "proposer": "mutation",
+      "requested_proposals": 1000000,
+      "workers": 4,
+      "seed": 0,
+      "finished_at_utc": "2026-12-11T18:59:52+00:00",
+      "elapsed_seconds": 6091.3,
+      "proposed": 1000000,
+      "duplicate": 252896,
+      "failed_proposals": 0,
+      "new": 747104,
+      "ok": 744969,
+      "usage": {}
     }
   ],
   "training": {
-    "best_sha": "d574c7ae344f369608ec09192b6b2176fea386cea6d1086eb9ce91969327f990",
+    "best_sha": "cbeccb7d049dfab1edb929aaa55b6136f16bbb167ce2c541339530b15f6623a6",
     "best": {
       "draws": 1364,
-      "total_matches": 1532,
-      "mean_matches": 1.1232,
+      "total_matches": 1534,
+      "mean_matches": 1.1246,
       "chance_mean": 0.973,
       "match_counts": [
-        353,
-        578,
         356,
-        67,
-        9,
-        1,
+        577,
+        346,
+        75,
+        10,
+        0,
         0
       ],
-      "strong_hits": 191,
-      "p_one_program": 3.975655433529485e-11,
-      "strong_p_one_program": 0.6288976117652827
+      "strong_hits": 210,
+      "p_one_program": 2.6165227525106886e-11,
+      "strong_p_one_program": 0.12910287912570884
     },
     "chance_best_of_k_median_mean": 1.0916,
-    "chance_best_of_k_95_mean": 1.1019,
+    "chance_best_of_k_95_mean": 1.1026,
     "note": "Training scores are selected on and evolved programs are not independent, so the chance-of-k figures only show how high the best training score is expected to climb by luck. The held-out window is the test."
   },
   "held_out": {
