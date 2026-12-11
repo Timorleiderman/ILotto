@@ -1,6 +1,6 @@
 {
   "version": "funsearch-generators-v1",
-  "written_at_utc": "2026-12-11T08:28:42+00:00",
+  "written_at_utc": "2026-12-11T09:38:54+00:00",
   "split": {
     "train_start": 0,
     "train_stop": 1364,
@@ -15,9 +15,9 @@
     ]
   },
   "programs": {
-    "distinct": 1264830,
-    "ok": 1247501,
-    "error": 17329
+    "distinct": 1905187,
+    "ok": 1879045,
+    "error": 26142
   },
   "sessions": [
     {
@@ -94,6 +94,21 @@
       "new": 668123,
       "ok": 658918,
       "usage": {}
+    },
+    {
+      "started_at_utc": "2026-12-11T08:29:04+00:00",
+      "proposer": "mutation",
+      "requested_proposals": 1000000,
+      "workers": 4,
+      "seed": 0,
+      "finished_at_utc": "2026-12-11T09:38:43+00:00",
+      "elapsed_seconds": 4178.6,
+      "proposed": 1000000,
+      "duplicate": 359643,
+      "failed_proposals": 0,
+      "new": 640357,
+      "ok": 631544,
+      "usage": {}
     }
   ],
   "training": {
@@ -116,8 +131,8 @@
       "p_one_program": 9.875950564249824e-10,
       "strong_p_one_program": 0.00012862926517398442
     },
-    "chance_best_of_k_median_mean": 1.085,
-    "chance_best_of_k_95_mean": 1.096,
+    "chance_best_of_k_median_mean": 1.0865,
+    "chance_best_of_k_95_mean": 1.0982,
     "note": "Training scores are selected on and evolved programs are not independent, so the chance-of-k figures only show how high the best training score is expected to climb by luck. The held-out window is the test."
   },
   "held_out": {
