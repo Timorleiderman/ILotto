@@ -1,0 +1,31 @@
+{
+  "version": "funsearch-generators-v1",
+  "created_at_utc": "2026-12-11T06:16:31+00:00",
+  "archive": {
+    "archive_file": "Orig_IL_lotto.csv",
+    "archive_sha256": "997dc78b84cef2901031600d42fa3107e4acbfc486b0917b962c8d8bcb396170",
+    "history_sha": "513f26a34acec2e2b2baa44f472ce5f6b327e7c70e7e753b04527ffa05a5d5ca",
+    "first_date": "2012-01-03",
+    "last_date": "2026-11-14"
+  },
+  "split": {
+    "train_start": 0,
+    "train_stop": 1364,
+    "valid_stop": 1664,
+    "train_dates": [
+      "2012-01-03",
+      "2024-04-20"
+    ],
+    "valid_dates": [
+      "2024-04-23",
+      "2026-11-14"
+    ]
+  },
+  "limits": {
+    "max_chars": 1500,
+    "max_constant_bits": 512.0,
+    "max_collection": 16,
+    "timeout_seconds": 20.0
+  },
+  "seed_program_sha": "586dcf479e98a877c86a8e6d3e373287683f4b4505e529ddaea5bbe27a0332a3"
+}

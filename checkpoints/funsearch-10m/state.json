@@ -1,0 +1,80 @@
+{
+  "proposals": 1800000,
+  "sessions": [
+    {
+      "started_at_utc": "2026-12-11T06:16:31+00:00",
+      "proposer": "mutation",
+      "requested_proposals": 200000,
+      "workers": 4,
+      "seed": 0,
+      "finished_at_utc": "2026-12-11T06:31:51+00:00",
+      "elapsed_seconds": 919.8,
+      "proposed": 200000,
+      "duplicate": 35584,
+      "failed_proposals": 0,
+      "new": 164416,
+      "ok": 162073,
+      "usage": {}
+    },
+    {
+      "started_at_utc": "2026-12-11T06:31:56+00:00",
+      "proposer": "mutation",
+      "requested_proposals": 200000,
+      "workers": 4,
+      "seed": 0,
+      "finished_at_utc": "2026-12-11T06:46:21+00:00",
+      "elapsed_seconds": 864.9,
+      "proposed": 200000,
+      "duplicate": 50353,
+      "failed_proposals": 0,
+      "new": 149647,
+      "ok": 147644,
+      "usage": {}
+    },
+    {
+      "started_at_utc": "2026-12-11T06:46:34+00:00",
+      "proposer": "mutation",
+      "requested_proposals": 200000,
+      "workers": 4,
+      "seed": 0,
+      "finished_at_utc": "2026-12-11T07:01:38+00:00",
+      "elapsed_seconds": 904.1,
+      "proposed": 200000,
+      "duplicate": 56939,
+      "failed_proposals": 0,
+      "new": 143061,
+      "ok": 141151,
+      "usage": {}
+    },
+    {
+      "started_at_utc": "2026-12-11T07:01:56+00:00",
+      "proposer": "mutation",
+      "requested_proposals": 200000,
+      "workers": 4,
+      "seed": 0,
+      "finished_at_utc": "2026-12-11T07:16:06+00:00",
+      "elapsed_seconds": 849.6,
+      "proposed": 200000,
+      "duplicate": 60418,
+      "failed_proposals": 0,
+      "new": 139582,
+      "ok": 137714,
+      "usage": {}
+    },
+    {
+      "started_at_utc": "2026-12-11T07:17:34+00:00",
+      "proposer": "mutation",
+      "requested_proposals": 1000000,
+      "workers": 4,
+      "seed": 0,
+      "finished_at_utc": "2026-12-11T08:28:33+00:00",
+      "elapsed_seconds": 4259.1,
+      "proposed": 1000000,
+      "duplicate": 331877,
+      "failed_proposals": 0,
+      "new": 668123,
+      "ok": 658918,
+      "usage": {}
+    }
+  ]
+}

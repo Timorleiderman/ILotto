@@ -1,0 +1,154 @@
+{
+  "version": "funsearch-generators-v1",
+  "written_at_utc": "2026-12-11T08:28:42+00:00",
+  "split": {
+    "train_start": 0,
+    "train_stop": 1364,
+    "valid_stop": 1664,
+    "train_dates": [
+      "2012-01-03",
+      "2024-04-20"
+    ],
+    "valid_dates": [
+      "2024-04-23",
+      "2026-11-14"
+    ]
+  },
+  "programs": {
+    "distinct": 1264830,
+    "ok": 1247501,
+    "error": 17329
+  },
+  "sessions": [
+    {
+      "started_at_utc": "2026-12-11T06:16:31+00:00",
+      "proposer": "mutation",
+      "requested_proposals": 200000,
+      "workers": 4,
+      "seed": 0,
+      "finished_at_utc": "2026-12-11T06:31:51+00:00",
+      "elapsed_seconds": 919.8,
+      "proposed": 200000,
+      "duplicate": 35584,
+      "failed_proposals": 0,
+      "new": 164416,
+      "ok": 162073,
+      "usage": {}
+    },
+    {
+      "started_at_utc": "2026-12-11T06:31:56+00:00",
+      "proposer": "mutation",
+      "requested_proposals": 200000,
+      "workers": 4,
+      "seed": 0,
+      "finished_at_utc": "2026-12-11T06:46:21+00:00",
+      "elapsed_seconds": 864.9,
+      "proposed": 200000,
+      "duplicate": 50353,
+      "failed_proposals": 0,
+      "new": 149647,
+      "ok": 147644,
+      "usage": {}
+    },
+    {
+      "started_at_utc": "2026-12-11T06:46:34+00:00",
+      "proposer": "mutation",
+      "requested_proposals": 200000,
+      "workers": 4,
+      "seed": 0,
+      "finished_at_utc": "2026-12-11T07:01:38+00:00",
+      "elapsed_seconds": 904.1,
+      "proposed": 200000,
+      "duplicate": 56939,
+      "failed_proposals": 0,
+      "new": 143061,
+      "ok": 141151,
+      "usage": {}
+    },
+    {
+      "started_at_utc": "2026-12-11T07:01:56+00:00",
+      "proposer": "mutation",
+      "requested_proposals": 200000,
+      "workers": 4,
+      "seed": 0,
+      "finished_at_utc": "2026-12-11T07:16:06+00:00",
+      "elapsed_seconds": 849.6,
+      "proposed": 200000,
+      "duplicate": 60418,
+      "failed_proposals": 0,
+      "new": 139582,
+      "ok": 137714,
+      "usage": {}
+    },
+    {
+      "started_at_utc": "2026-12-11T07:17:34+00:00",
+      "proposer": "mutation",
+      "requested_proposals": 1000000,
+      "workers": 4,
+      "seed": 0,
+      "finished_at_utc": "2026-12-11T08:28:33+00:00",
+      "elapsed_seconds": 4259.1,
+      "proposed": 1000000,
+      "duplicate": 331877,
+      "failed_proposals": 0,
+      "new": 668123,
+      "ok": 658918,
+      "usage": {}
+    }
+  ],
+  "training": {
+    "best_sha": "71d7e0bdebd0749a9f4804776e7ac1ba3944f3ed0192d8767f523b2fd04938f2",
+    "best": {
+      "draws": 1364,
+      "total_matches": 1516,
+      "mean_matches": 1.1114,
+      "chance_mean": 0.973,
+      "match_counts": [
+        371,
+        569,
+        337,
+        75,
+        12,
+        0,
+        0
+      ],
+      "strong_hits": 244,
+      "p_one_program": 9.875950564249824e-10,
+      "strong_p_one_program": 0.00012862926517398442
+    },
+    "chance_best_of_k_median_mean": 1.085,
+    "chance_best_of_k_95_mean": 1.096,
+    "note": "Training scores are selected on and evolved programs are not independent, so the chance-of-k figures only show how high the best training score is expected to climb by luck. The held-out window is the test."
+  },
+  "held_out": {
+    "programs_looked_at": 10,
+    "best_sha": "71d7e0bdebd0749a9f4804776e7ac1ba3944f3ed0192d8767f523b2fd04938f2",
+    "best": {
+      "draws": 300,
+      "total_matches": 305,
+      "mean_matches": 1.0167,
+      "chance_mean": 0.973,
+      "match_counts": [
+        92,
+        127,
+        66,
+        14,
+        1,
+        0,
+        0
+      ],
+      "strong_hits": 48,
+      "p_one_program": 0.19208961481983688,
+      "strong_p_one_program": 0.21939410448856114
+    },
+    "chance_best_of_m": {
+      "median_total": 314,
+      "median_mean": 1.0467,
+      "p95_total": 330,
+      "p95_mean": 1.1
+    },
+    "p_best_one_program": 0.19208961481983688,
+    "p_corrected_for_m": 1.0,
+    "verdict": "no better than the best of that many chance programs"
+  }
+}
