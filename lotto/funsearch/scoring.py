@@ -15,6 +15,7 @@ by ``m`` (Bonferroni, valid whatever the dependence between programs).
 from __future__ import annotations
 
 import math
+from functools import lru_cache
 
 import numpy as np
 
@@ -29,14 +30,20 @@ def matches(predicted: tuple[int, ...], actual: tuple[int, ...]) -> int:
     return len(set(predicted) & set(actual))
 
 
+@lru_cache(maxsize=64)
 def total_pmf(n_draws: int) -> np.ndarray:
-    """Distribution of total matches over ``n_draws`` draws for one fixed program."""
+    """Distribution of total matches over ``n_draws`` draws for one fixed program.
+
+    Cached, because the search scores every program over the same number of
+    draws; the returned array is read-only for that reason."""
     if n_draws < 1:
         raise ValueError("n_draws must be positive")
     distribution = np.array([1.0])
     for _ in range(n_draws):
         distribution = np.convolve(distribution, MATCH_PMF)
-    return distribution / distribution.sum()
+    distribution = distribution / distribution.sum()
+    distribution.flags.writeable = False
+    return distribution
 
 
 def p_at_least(total: int, n_draws: int) -> float:

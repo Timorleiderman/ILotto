@@ -26,6 +26,12 @@ Two layers keep a program honest and contained:
 * **A child process** (``run_candidate``) executes it with a restricted set of
   builtins, a memory cap where the platform supports one, and a wall-clock
   timeout, after which the child is killed.
+* **A pool of child processes** (``CandidatePool``) does the same for the
+  search, where starting a fresh interpreter per program would cost more than
+  the program itself. Each child is handed the training draws once, runs each
+  program in a fresh namespace (programs cannot assign attributes, so one cannot
+  change a helper for the next), and is replaced after a fixed number of
+  programs, or at once after a timeout or a crash.
 
 This is defence in depth for code written by a language model, not a security
 boundary against a determined attacker. Run the quest on a machine you are
@@ -38,7 +44,9 @@ import ast
 import hashlib
 import math
 import multiprocessing
+import queue
 import random
+import signal
 from dataclasses import asdict, dataclass
 
 from lotto.seedsearch.generator import OUTCOMES, index_ticket
@@ -168,6 +176,9 @@ def check_program(source: str, limits: Limits = DEFAULT_LIMITS) -> ProgramStats:
             raise RejectedProgram(f"the name {node.id!r} is not allowed")
         if isinstance(node, ast.Attribute) and (node.attr.startswith("_") or node.attr in FORBIDDEN_ATTRIBUTES):
             raise RejectedProgram(f"the attribute {node.attr!r} is not allowed")
+        if isinstance(node, ast.Attribute) and not isinstance(node.ctx, ast.Load):
+            # A program could otherwise change a helper (math.floor = ...) for the programs after it.
+            raise RejectedProgram(f"assigning to the attribute {node.attr!r} is not allowed")
         if isinstance(node, (ast.FunctionDef, ast.arg)):
             name = node.name if isinstance(node, ast.FunctionDef) else node.arg
             if name.startswith("_"):
@@ -313,3 +324,125 @@ def run_candidate(source: str, draws: list[Draw], targets: list[int], timeout: f
             process.kill()
         process.join(5)
     return result
+
+
+# --- a pool of children for the search ------------------------------------------------------
+
+
+class _SoftTimeout(BaseException):
+    """Raised inside a pooled child when one program runs past its time."""
+
+
+def _on_alarm(signum, frame):
+    raise _SoftTimeout
+
+
+def _pool_child(connection, draws: list[Draw], seconds: float) -> None:
+    try:
+        import resource
+
+        memory = 2 * 1024**3
+        resource.setrlimit(resource.RLIMIT_AS, (memory, memory))
+    except (ImportError, ValueError, OSError):
+        pass
+    signal.signal(signal.SIGALRM, _on_alarm)
+    while True:
+        try:
+            message = connection.recv()
+        except EOFError:
+            break
+        if message is None:
+            break
+        source, targets = message
+        try:
+            signal.setitimer(signal.ITIMER_REAL, seconds)
+            result = {"status": "ok", "predictions": predict(source, draws, targets)}
+        except _SoftTimeout:
+            result = {"status": "timeout", "reason": f"no answer within {seconds:g} s"}
+        except MemoryError:
+            result = {"status": "error", "reason": "MemoryError"}
+        except BaseException as exc:  # the program's own failure, reported, not raised
+            result = {"status": "error", "reason": f"{type(exc).__name__}: {exc}"[:300]}
+        finally:
+            signal.setitimer(signal.ITIMER_REAL, 0)
+        connection.send(result)
+    connection.close()
+
+
+class CandidatePool:
+    """Long-lived children that evaluate checked programs on one fixed set of draws.
+
+    ``run`` has the same contract as ``run_candidate`` and is safe to call from
+    several threads at once; each call borrows one idle child. The children only
+    ever hold ``draws``, so a pool built on the training draws cannot leak a
+    held-out draw to any program.
+    """
+
+    def __init__(self, draws: list[Draw], workers: int, timeout: float, recycle_every: int = 200):
+        self.draws = list(draws)
+        self.timeout = timeout
+        self.recycle_every = recycle_every
+        self._context = multiprocessing.get_context("spawn")
+        self._idle: queue.Queue = queue.Queue()
+        self._all: list = []
+        for _ in range(max(1, workers)):
+            self._idle.put(self._start())
+
+    def _start(self) -> list:
+        parent, child = self._context.Pipe()
+        process = self._context.Process(target=_pool_child, args=(child, self.draws, self.timeout), daemon=True)
+        process.start()
+        child.close()
+        worker = [process, parent, 0]
+        self._all.append(worker)
+        return worker
+
+    def _stop(self, worker: list, kill: bool) -> None:
+        process, connection, _ = worker
+        if not kill:
+            try:
+                connection.send(None)
+            except OSError:
+                kill = True
+        connection.close()
+        if kill and process.is_alive():
+            process.kill()
+        process.join(5)
+        if process.is_alive():
+            process.kill()
+        if worker in self._all:
+            self._all.remove(worker)
+
+    def run(self, source: str, targets: list[int]) -> dict:
+        if max(targets) >= len(self.draws):
+            raise ValueError("a target lies beyond the draws this pool holds")
+        worker = self._idle.get()
+        process, connection, _ = worker
+        dead = False
+        try:
+            connection.send((source, targets))
+            if connection.poll(self.timeout + 5):
+                try:
+                    result = connection.recv()
+                except EOFError:
+                    result, dead = {"status": "error", "reason": "the child process died (resource limit?)"}, True
+            else:
+                result, dead = {"status": "timeout", "reason": f"no answer within {self.timeout:g} s"}, True
+        except OSError:
+            result, dead = {"status": "error", "reason": "the child process died (resource limit?)"}, True
+        worker[2] += 1
+        if dead or result["status"] == "timeout" or worker[2] >= self.recycle_every:
+            self._stop(worker, kill=dead)
+            worker = self._start()
+        self._idle.put(worker)
+        return result
+
+    def close(self) -> None:
+        for worker in list(self._all):
+            self._stop(worker, kill=False)
+
+    def __enter__(self) -> CandidatePool:
+        return self
+
+    def __exit__(self, *exc) -> None:
+        self.close()

@@ -12,6 +12,7 @@ from lotto.funsearch.proposers import MutationProposer, ProposalFailed, build_pr
 from lotto.funsearch.quest import SEED_PROGRAM, Quest, draws_from_archive
 from lotto.funsearch.sandbox import (
     DEFAULT_LIMITS,
+    CandidatePool,
     Limits,
     RejectedProgram,
     as_ticket,
@@ -41,6 +42,7 @@ def test_seed_program_passes_and_costs_its_constants():
     ("import os\ndef generate(n, date, past):\n    return 1\n", "only function definitions"),
     ("def generate(n, date, past):\n    import os\n    return 1\n", "Import"),
     ("def generate(n, date, past):\n    return n.__class__\n", "attribute"),
+    ("def generate(n, date, past):\n    math.floor = abs\n    return 1\n", "assigning to the attribute"),
     ("def generate(n, date, past):\n    return (x for x in ()).gi_frame\n", "attribute"),
     ("def generate(n, date, past):\n    return eval('1')\n", "name"),
     ("def generate(n, date):\n    return 1\n", "signature"),
@@ -101,6 +103,21 @@ def test_child_reports_errors_nondeterminism_and_timeouts(draws):
     assert "NameError" in run_candidate(escape, draws[:5], [0], timeout=20)["reason"]
     spin = "def generate(n, date, past):\n    while True:\n        pass\n"
     assert run_candidate(spin, draws[:5], [0], timeout=1)["status"] == "timeout"
+
+
+def test_pool_matches_a_fresh_child_and_recovers(draws):
+    targets = list(range(40))
+    expected = run_candidate(SEED_PROGRAM, draws[:40], targets, timeout=20)["predictions"]
+    spin = "def generate(n, date, past):\n    while True:\n        pass\n"
+    crash = "def generate(n, date, past):\n    return [0] * 10 ** 12\n"
+    with CandidatePool(draws[:40], workers=1, timeout=1, recycle_every=2) as pool:
+        assert pool.run(SEED_PROGRAM, targets)["predictions"] == expected
+        assert pool.run(spin, [0])["status"] == "timeout"
+        assert pool.run(crash, [0])["status"] == "error"
+        for _ in range(3):  # across a recycle, the answers stay the same
+            assert pool.run(SEED_PROGRAM, targets)["predictions"] == expected
+        with pytest.raises(ValueError, match="beyond"):
+            pool.run(SEED_PROGRAM, [40])
 
 
 def test_ticket_conversions():
@@ -165,16 +182,22 @@ def test_search_never_hands_held_out_draws_to_a_program(draws, tmp_path, monkeyp
     quest = Quest(tmp_path)
     quest.open(draws, 300, DEFAULT_LIMITS, {"archive_file": "snapshot"})
     seen = []
-    real = quest_module.run_candidate
+    real_run, real_pool = quest_module.run_candidate, quest_module.CandidatePool
 
     def spy(source, visible, targets, timeout):
         seen.append((len(visible), max(targets)))
-        return real(source, visible, targets, timeout)
+        return real_run(source, visible, targets, timeout)
+
+    class SpyPool(real_pool):
+        def run(self, source, targets):
+            seen.append((len(self.draws), max(targets)))
+            return super().run(source, targets)
 
     monkeypatch.setattr(quest_module, "run_candidate", spy)
+    monkeypatch.setattr(quest_module, "CandidatePool", SpyPool)
     quest.search(draws, MutationProposer(), 3, log=lambda line: None)
     train_stop = len(draws) - 300
-    assert seen and all(length <= train_stop and target < train_stop for length, target in seen)
+    assert len(seen) > 1 and all(length <= train_stop and target < train_stop for length, target in seen)
 
 
 def test_validate_counts_every_look_then_freeze_and_test_once(draws, tmp_path):

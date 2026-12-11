@@ -41,6 +41,7 @@ from lotto.funsearch import scoring
 from lotto.funsearch.database import Database, Entry
 from lotto.funsearch.proposers import ProposalFailed
 from lotto.funsearch.sandbox import (
+    CandidatePool,
     Draw,
     Limits,
     RejectedProgram,
@@ -161,14 +162,18 @@ class Quest:
 
     # --- evaluating one program ------------------------------------------------------------------
 
-    def evaluate(self, source: str, draws: list[Draw], targets: list[int], limits: Limits) -> dict:
+    def evaluate(self, source: str, draws: list[Draw], targets: list[int], limits: Limits,
+                 pool: CandidatePool | None = None) -> dict:
         """Check and run a program on these targets; a record with status and scores."""
         try:
             stats = check_program(source, limits)
         except RejectedProgram as exc:
             return {"status": "rejected", "reason": str(exc)}
-        visible = draws[: max(targets) + 1]  # the child never receives a draw after the last target
-        result = run_candidate(source, visible, targets, limits.timeout_seconds)
+        if pool is not None:  # the pool's children hold the training draws and nothing newer
+            result = pool.run(source, targets)
+        else:
+            visible = draws[: max(targets) + 1]  # the child never receives a draw after the last target
+            result = run_candidate(source, visible, targets, limits.timeout_seconds)
         record = {"status": result["status"], "chars": stats.chars, "constant_bits": stats.constant_bits}
         if result["status"] != "ok":
             record["reason"] = result["reason"]
@@ -240,7 +245,8 @@ class Quest:
                     return
                 in_flight.add(sha)
             record = self._register(source, sha, draws=train_draws, targets=targets, limits=limits,
-                                    island=island, parents=[p.sha for p in parents], proposer=proposer.name)
+                                    island=island, parents=[p.sha for p in parents], proposer=proposer.name,
+                                    pool=pool)
             with self._lock:
                 in_flight.discard(sha)
                 records[sha] = record
@@ -257,12 +263,13 @@ class Quest:
                     write_json(self.path("database.json"), database.to_json())
 
         steps = range(first, first + iterations)
-        if workers <= 1:
-            for step in steps:
-                one(step)
-        else:
-            with ThreadPoolExecutor(max_workers=workers) as pool:
-                list(pool.map(one, steps))
+        with CandidatePool(train_draws, workers, limits.timeout_seconds) as pool:
+            if workers <= 1:
+                for step in steps:
+                    one(step)
+            else:
+                with ThreadPoolExecutor(max_workers=workers) as threads:
+                    list(threads.map(one, steps))
         session.update(finished_at_utc=now(), elapsed_seconds=round(time.perf_counter() - start, 1),
                        **counts, usage=dict(getattr(proposer, "usage", {}) or {}))
         state["proposals"] = first + iterations
@@ -271,13 +278,14 @@ class Quest:
         write_json(self.path("state.json"), state)
         return session
 
-    def _register(self, source: str, sha: str, *, draws, targets, limits, island, parents, proposer) -> dict:
+    def _register(self, source: str, sha: str, *, draws, targets, limits, island, parents, proposer,
+                  pool: CandidatePool | None = None) -> dict:
         try:
             text = normalise(source)
         except SyntaxError:
             text = source
         record = {"sha": sha, "created_at_utc": now(), "proposer": proposer, "island": island,
-                  "parents": parents, **self.evaluate(source, draws, targets, limits), "source": text}
+                  "parents": parents, **self.evaluate(source, draws, targets, limits, pool), "source": text}
         with self._lock:
             self.append_line("candidates.jsonl", record)
         return record
