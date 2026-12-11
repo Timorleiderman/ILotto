@@ -1,5 +1,5 @@
 {
-  "proposals": 3800000,
+  "proposals": 4800000,
   "sessions": [
     {
       "started_at_utc": "2026-12-11T06:16:31+00:00",
@@ -104,6 +104,21 @@
       "failed_proposals": 0,
       "new": 753809,
       "ok": 749182,
+      "usage": {}
+    },
+    {
+      "started_at_utc": "2026-12-11T11:07:23+00:00",
+      "proposer": "mutation",
+      "requested_proposals": 1000000,
+      "workers": 4,
+      "seed": 0,
+      "finished_at_utc": "2026-12-11T12:37:12+00:00",
+      "elapsed_seconds": 5389.6,
+      "proposed": 1000000,
+      "duplicate": 255485,
+      "failed_proposals": 0,
+      "new": 744515,
+      "ok": 742019,
       "usage": {}
     }
   ]
