@@ -143,6 +143,36 @@ Mutation proposer, 500 proposals, 477 distinct programs, archive through 14 Nove
 Read as one program, the training champion would be a one-in-38,000 result. Read as the best
 of 469, it is ordinary, and on draws it never saw it scored below chance.
 
+## Using the held-out test for other strategies
+
+The check is not specific to evolved programs. It works for any strategy that fixes a ticket
+before each draw using earlier draws only.
+
+1. **Fix the windows before looking.** This run trains on draws up to 20 April 2024 and holds
+   out the 300 draws from 23 April 2024 to 14 November 2026; `manifest.json` pins both. Tune
+   the strategy on the training draws only.
+2. **Score each held-out draw** with the ticket the strategy chose before it:
+
+    ```python
+    from lotto.funsearch import scoring
+
+    per_draw = [scoring.matches(ticket, actual) for ticket, actual in zip(tickets, held_out_balls)]
+    result = scoring.summarise(per_draw, strong_hits)  # mean matches, exact p for one strategy
+    ```
+
+3. **Count every look.** `m` is the number of strategies, or settings of one strategy, whose
+   held-out score you have seen. Compare the best with `scoring.best_of_m_quantile(300, m, 0.5)`
+   (and `0.95`), and correct its p-value with `scoring.bonferroni(p, m)`.
+4. **Skip look-alikes before looking.** If a strategy's predictions on the training draws match
+   one already checked, it will very likely predict the same on the held-out draws, so leave it
+   out. One that has been looked at is counted, look-alike or not.
+5. **Judge one champion on the future.** Freeze it with the number of future draws, and score it
+   once when they exist. Every look at the held-out window uses a little of it up; only draws
+   held after the freeze are untouched by every experiment.
+
+A claim about one experiment counts that experiment's looks. A claim that anything in the project
+beats chance counts every look at this window, across experiments.
+
 ## Limits
 
 !!! note "What this cannot show"
