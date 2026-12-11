@@ -1,25 +1,25 @@
 {
-  "distinct": 6218232,
+  "distinct": 6987202,
   "statuses": {
-    "ok": 6176040,
-    "error": 42192
+    "ok": 6943124,
+    "error": 44078
   },
   "best_training": {
     "draws": 1364,
-    "total_matches": 1534,
-    "mean_matches": 1.1246,
+    "total_matches": 1537,
+    "mean_matches": 1.1268,
     "chance_mean": 0.973,
     "match_counts": [
-      356,
-      577,
-      346,
-      75,
-      10,
+      361,
+      560,
+      359,
+      77,
+      7,
       0,
       0
     ],
     "strong_hits": 210,
-    "p_one_program": 2.6165227525106886e-11,
+    "p_one_program": 1.3872859409919257e-11,
     "strong_p_one_program": 0.12910287912570884
   },
   "note": "candidates-top.jsonl holds the 1000 best by training score and the island members; the full candidates.jsonl is too large for git"
