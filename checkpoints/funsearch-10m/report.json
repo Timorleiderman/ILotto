@@ -1,6 +1,6 @@
 {
   "version": "funsearch-generators-v1",
-  "written_at_utc": "2026-12-12T03:00:06+00:00",
+  "written_at_utc": "2026-12-12T05:13:55+00:00",
   "split": {
     "train_start": 0,
     "train_stop": 1364,
@@ -15,9 +15,9 @@
     ]
   },
   "programs": {
-    "distinct": 9175065,
-    "ok": 9125901,
-    "error": 49164
+    "distinct": 9831510,
+    "ok": 9780742,
+    "error": 50768
   },
   "sessions": [
     {
@@ -259,6 +259,21 @@
       "new": 561312,
       "ok": 559959,
       "usage": {}
+    },
+    {
+      "started_at_utc": "2026-12-12T03:02:45+00:00",
+      "proposer": "mutation",
+      "requested_proposals": 1000000,
+      "workers": 4,
+      "seed": 0,
+      "finished_at_utc": "2026-12-12T05:12:30+00:00",
+      "elapsed_seconds": 7784.9,
+      "proposed": 1000000,
+      "duplicate": 343555,
+      "failed_proposals": 0,
+      "new": 656445,
+      "ok": 654841,
+      "usage": {}
     }
   ],
   "training": {
@@ -282,7 +297,7 @@
       "strong_p_one_program": 0.12910287912570884
     },
     "chance_best_of_k_median_mean": 1.0938,
-    "chance_best_of_k_95_mean": 1.1041,
+    "chance_best_of_k_95_mean": 1.1048,
     "note": "Training scores are selected on and evolved programs are not independent, so the chance-of-k figures only show how high the best training score is expected to climb by luck. The held-out window is the test."
   },
   "held_out": {
