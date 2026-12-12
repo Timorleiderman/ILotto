@@ -1,6 +1,6 @@
 {
   "version": "funsearch-generators-v1",
-  "written_at_utc": "2026-12-12T05:13:55+00:00",
+  "written_at_utc": "2026-12-12T07:29:43+00:00",
   "split": {
     "train_start": 0,
     "train_stop": 1364,
@@ -15,9 +15,9 @@
     ]
   },
   "programs": {
-    "distinct": 9831510,
-    "ok": 9780742,
-    "error": 50768
+    "distinct": 10472662,
+    "ok": 10420392,
+    "error": 52270
   },
   "sessions": [
     {
@@ -273,6 +273,21 @@
       "failed_proposals": 0,
       "new": 656445,
       "ok": 654841,
+      "usage": {}
+    },
+    {
+      "started_at_utc": "2026-12-12T05:16:47+00:00",
+      "proposer": "mutation",
+      "requested_proposals": 1000000,
+      "workers": 4,
+      "seed": 0,
+      "finished_at_utc": "2026-12-12T07:28:17+00:00",
+      "elapsed_seconds": 7890.7,
+      "proposed": 1000000,
+      "duplicate": 358848,
+      "failed_proposals": 0,
+      "new": 641152,
+      "ok": 639650,
       "usage": {}
     }
   ],
