@@ -6,10 +6,11 @@
     billions of seeds. What if the generator itself is searched for: can a short program,
     evolved by a language model, reproduce the draws better than chance?
 
-    **The answer so far.** The quest is built and has had one free dry run (500 programs from
-    a mutation operator, no language model). The best program looked like a find on the
-    training draws, 1.066 matching balls per draw against 0.973 by chance, and scored
-    exactly 0.973 on the 300 draws it never saw.
+    **The answer so far.** No. A free run of about ten million distinct programs from a
+    mutation operator (no language model) found a champion at 1.128 matching balls per draw
+    on the training draws, against 0.973 by chance. On the 300 draws it never saw it scored
+    0.990, and the best held-out score of any program checked, corrected for every look,
+    has a p-value of 1.0.
 
     **Why it matters.** It is the cleanest demonstration in the project of why a search must
     be judged on data it never touched, and of how many tries a "best" result has to be
@@ -142,6 +143,35 @@ Mutation proposer, 500 proposals, 477 distinct programs, archive through 14 Nove
 
 Read as one program, the training champion would be a one-in-38,000 result. Read as the best
 of 469, it is ordinary, and on draws it never saw it scored below chance.
+
+## Result: ten million programs (12 December 2026)
+
+Mutation proposer, about 15 million proposals over 25 hours on four cores, same archive and split.
+The run's files are on the branch `claude/funsearch-10m-checkpoints`, under
+`checkpoints/funsearch-10m/`.
+
+| Measure | 800,000 proposals | Final |
+|---|---:|---:|
+| Distinct programs | 596,707 | 10,472,662 |
+| Best training score, mean matches | 1.111 | 1.128 |
+| What the best of that many chance programs reaches (95th percentile) | 1.093 | 1.105 |
+| Programs looked at on the held-out draws (cumulative) | 10 | 11 |
+| Best held-out score | 1.017 | 1.017 |
+| What the best of that many chance programs reaches (median) | 1.047 | 1.047 |
+| Held-out p-value, if it were one program | 0.19 | 0.19 |
+| Held-out p-value, corrected for every look | 1.0 | 1.0 |
+| Held-out score of the training champion | 1.017 | 0.990 |
+
+Chance for one program is 0.973 throughout.
+
+The training champion climbed above what ten million independent chance programs would reach.
+Evolved programs are not independent and the search selects on these very draws, so that is
+fitting the past, not foresight: on the 300 draws it never saw, the new champion scored 0.990,
+a result one program in three would match by luck (p = 0.37).
+
+The ten programs checked at 800,000 proposals all gave identical training results, so they were
+one program ten times over; that is why `validate` now skips look-alikes. At the end, the top 500
+new programs again shared a single set of results, so only one new program was looked at.
 
 ## Using the held-out test for other strategies
 
