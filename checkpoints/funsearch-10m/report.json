@@ -1,6 +1,6 @@
 {
   "version": "funsearch-generators-v1",
-  "written_at_utc": "2026-12-12T07:29:43+00:00",
+  "written_at_utc": "2026-12-12T07:34:44+00:00",
   "split": {
     "train_start": 0,
     "train_stop": 1364,
@@ -316,7 +316,7 @@
     "note": "Training scores are selected on and evolved programs are not independent, so the chance-of-k figures only show how high the best training score is expected to climb by luck. The held-out window is the test."
   },
   "held_out": {
-    "programs_looked_at": 10,
+    "programs_looked_at": 11,
     "best_sha": "71d7e0bdebd0749a9f4804776e7ac1ba3944f3ed0192d8767f523b2fd04938f2",
     "best": {
       "draws": 300,
