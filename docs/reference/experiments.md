@@ -21,4 +21,4 @@ Every experiment runs through one command. Arguments after the id go to the expe
 | 4. Side quest | `seed-search-job` | How many seeds can one machine test in a fixed time? | `uv run lotto run seed-search-job` | [side-quests/seed-search.md](../side-quests/seed-search.md) |
 | 4. Side quest | `seed-search-remote` | How is a search shared with a remote GPU without overlap? | `uv run lotto run seed-search-remote` | [side-quests/seed-search.md](../side-quests/seed-search.md) |
 | 4. Side quest | `seed-search-cuda-benchmark` | How fast is the CUDA engine, and is it correct? | `uv run lotto run seed-search-cuda-benchmark` | [side-quests/seed-search.md](../side-quests/seed-search.md) |
-
+| 4. Side quest | `funsearch` | Can an evolved short program reproduce the draws better than chance? | `uv run lotto run funsearch search --iterations 30 --out-dir results/funsearch/try` | [side-quests/funsearch.md](../side-quests/funsearch.md) |

@@ -105,6 +105,7 @@ nav:
       - Every model's form for the next draw: levers/predict.md
   - 6 · Side quest:
       - Searching for a seed: side-quests/seed-search.md
+      - Evolving generator programs: side-quests/funsearch.md
   - Reference:
       - Experiment catalog: reference/experiments.md
       - Legacy architecture deep dive: reference/architectures.md

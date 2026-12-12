@@ -58,6 +58,10 @@ CATALOG: tuple[Experiment, ...] = (
                "seed_search_remote", "side-quests/seed-search.md", needs="an NVIDIA machine reachable over SSH"),
     Experiment("seed-search-cuda-benchmark", "4. Side quest", "How fast is the CUDA engine, and is it correct?",
                "seed_search_cuda_benchmark", "side-quests/seed-search.md", needs="a built CUDA worker"),
+    Experiment("funsearch", "4. Side quest", "Can an evolved short program reproduce the draws better than chance?",
+               "funsearch", "side-quests/funsearch.md",
+               quick="search --iterations 30 --out-dir results/funsearch/try",
+               needs="for the claude proposer: the anthropic package and API credentials"),
 )
 
 
