@@ -1,6 +1,6 @@
 {
   "version": "funsearch-generators-v1",
-  "written_at_utc": "2026-12-11T22:42:49+00:00",
+  "written_at_utc": "2026-12-12T00:25:38+00:00",
   "split": {
     "train_start": 0,
     "train_stop": 1364,
@@ -15,9 +15,9 @@
     ]
   },
   "programs": {
-    "distinct": 7698004,
-    "ok": 7652251,
-    "error": 45753
+    "distinct": 8432207,
+    "ok": 8384829,
+    "error": 47378
   },
   "sessions": [
     {
@@ -229,30 +229,45 @@
       "new": 710802,
       "ok": 709127,
       "usage": {}
+    },
+    {
+      "started_at_utc": "2026-12-11T22:44:28+00:00",
+      "proposer": "mutation",
+      "requested_proposals": 1000000,
+      "workers": 4,
+      "seed": 0,
+      "finished_at_utc": "2026-12-12T00:24:47+00:00",
+      "elapsed_seconds": 6018.2,
+      "proposed": 1000000,
+      "duplicate": 265797,
+      "failed_proposals": 0,
+      "new": 734203,
+      "ok": 732578,
+      "usage": {}
     }
   ],
   "training": {
-    "best_sha": "e332b22ceb59b5bf2d89bb51dcf81a34917bee5d489088e7ab3a16d58452f07d",
+    "best_sha": "c904303457864095b9ce092af173d25325fbf7b6262bdbc87a6b0811e6fbfec5",
     "best": {
       "draws": 1364,
-      "total_matches": 1537,
-      "mean_matches": 1.1268,
+      "total_matches": 1538,
+      "mean_matches": 1.1276,
       "chance_mean": 0.973,
       "match_counts": [
-        361,
-        560,
-        359,
-        77,
-        7,
+        357,
+        574,
+        343,
+        82,
+        8,
         0,
         0
       ],
       "strong_hits": 210,
-      "p_one_program": 1.3872859409919257e-11,
+      "p_one_program": 1.120740100261233e-11,
       "strong_p_one_program": 0.12910287912570884
     },
     "chance_best_of_k_median_mean": 1.0931,
-    "chance_best_of_k_95_mean": 1.1034,
+    "chance_best_of_k_95_mean": 1.1041,
     "note": "Training scores are selected on and evolved programs are not independent, so the chance-of-k figures only show how high the best training score is expected to climb by luck. The held-out window is the test."
   },
   "held_out": {
