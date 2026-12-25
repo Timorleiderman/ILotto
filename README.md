@@ -13,6 +13,7 @@ taught, from basic probability to neural networks and exact algorithms.
 | The draw cannot be picked | 19 strategies, from hot numbers to a Transformer, each replayed over the latest 300 of more than 1,660 draws using only earlier draws: none beats a random ticket after correction | [Scoreboard](https://timorleiderman.github.io/ILotto/results/) |
 | Looking impressive is cheap | A lookup table reconstructs every past draw (6.000 of 6) and scores chance on the next one | [Memorisation](https://timorleiderman.github.io/ILotto/approaches/date-conditioned/) |
 | The ticket can be designed | One row wins a prize in 4.18% of draws; ten designed rows win in 38.60%, fourteen in 51.01%, counted exactly | [Coverage](https://timorleiderman.github.io/ILotto/approaches/ticket-generators/) |
+| "Ahead" is a different goal | Repeating six numbers with different strong numbers finishes an ordinary draw ahead 12.47% of the time, against 6.52% for random rows; same cost, same jackpot odds, same expected return | [Finishing ahead](https://timorleiderman.github.io/ILotto/levers/finish-ahead/) |
 | Three bugs once looked like skill | An earlier version reported 30% accuracy, all of it from data handling | [Measurement](https://timorleiderman.github.io/ILotto/evaluation/) |
 
 ## Run it
@@ -71,7 +72,7 @@ lotto/            the package
   core/           the measuring apparatus: data, metrics, backtest, randomness tests
   approaches/     every prediction strategy, simplest first
   forecasting/    probability forecasts of the whole draw
-  tickets/        coverage, strong numbers, the draw planner
+  tickets/        coverage, strong numbers, the draw planner, forms that finish ahead
   seedsearch/     the seed-search side quest
   report/         rendering of the published report
   ui/             the local dashboard (`lotto ui`)
