@@ -36,6 +36,11 @@ of 6, and scores chance on the next one. [Memorisation versus prediction](approa
 as little as possible win in 38.60%, and fourteen in 51.01%, counted exactly over every possible
 draw. [Coverage](approaches/ticket-generators.md).
 
+**Winning something is not finishing ahead.** Repeating six numbers with different strong numbers
+pays back more than the form cost in 12.47% of ordinary draws, against 6.52% for random rows. The
+price, the jackpot odds and the expected return stay the same, and small wins become rarer.
+[Finishing a draw ahead](levers/finish-ahead.md).
+
 **Three bugs once looked like skill.** An earlier version reported 30% accuracy. Filtering by
 ball value, reading the archive backwards and grading sorted balls produced all of it.
 [How it is measured](evaluation.md).

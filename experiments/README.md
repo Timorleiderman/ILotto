@@ -12,9 +12,10 @@ run fixed in advance and every number it produced. There is no code here; the co
 | `ticket_chances_*` | `strong-numbers` | `docs/ticket-chances.md` |
 | `historical_strikes_*` | `thousand-draws` | `docs/historical-strikes.md` |
 | `synthetic_learning_*` | `synthetic-training` | `docs/synthetic-learning.md` |
+| `prize_tables_2026_12_25.csv` | `finish-ahead` | `docs/levers/finish-ahead.md` |
 | `archive_2026-11-03.csv` | the draw archive those runs used | read by `joint-mixture`, `thousand-draws`, `synthetic-training` |
 
-These runs were produced at commit `e6a792c`, before the package was reorganised. The protocol
+The 2026-11 runs were produced at commit `e6a792c`, before the package was reorganised. The protocol
 files name source files by their paths at that commit. Since then, `tests/test_golden.py` checks
 that the reorganised code still produces the same numbers.
 

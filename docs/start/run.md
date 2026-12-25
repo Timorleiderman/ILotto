@@ -90,7 +90,7 @@ uv run mkdocs serve         # this site, on http://localhost:8000
 | `lotto/core/` | the measuring apparatus: data, metrics, backtest, randomness tests |
 | `lotto/approaches/` | every prediction strategy, simplest first |
 | `lotto/forecasting/` | probability forecasts of the whole draw |
-| `lotto/tickets/` | coverage, strong numbers, the draw planner |
+| `lotto/tickets/` | coverage, strong numbers, the draw planner, forms that finish ahead |
 | `lotto/seedsearch/` | the seed-search side quest |
 | `lotto/experiments/` | one runnable module per experiment |
 | `lotto/ui/` | the dashboard |
