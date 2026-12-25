@@ -91,6 +91,8 @@ and measurements in full.
     Every complete ticket has the same jackpot probability, 1 / 16,273,488, and ten
     distinct tickets have exactly ten times that. Coverage raises the chance of *at
     least one* prize, mostly the smallest one; it does not make a portfolio profitable.
+    A form that wins less often but more than its price is a different design:
+    see [finishing a draw ahead](../levers/finish-ahead.md).
 
 ---
 

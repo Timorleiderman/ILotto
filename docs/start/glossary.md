@@ -49,6 +49,12 @@ on dates it was trained on. It measures memory, not skill.
 **Covering design.** A set of rows chosen so that as many draws as possible are covered by at
 least one of them.
 
+**Finishing ahead.** A draw in which the prizes on a form, before tax, add up to more than the
+form cost. Breaking even does not count.
+
+**Stacked form.** A form that repeats the same six main numbers with different strong numbers, so
+one match is paid several times. See [finishing a draw ahead](../levers/finish-ahead.md).
+
 **Basin hopping.** A search that makes a random jump, improves locally, and keeps the result if
 it is better (or occasionally if it is worse), to escape local optima.
 

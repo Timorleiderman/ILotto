@@ -236,3 +236,33 @@ def best_exchange(draws, masks, counts, ticket, ticket_mask):
             if gain > best_gain:
                 best_gain, remove_position, add_ball = gain, position, ball
     return best_gain, remove_position, add_ball
+
+
+@njit(cache=True, nogil=True)
+def payout_counts(draw_masks, ticket_masks, ticket_strongs, prizes, cost):
+    """Over all complete draws, how many pay anything and how many pay more than ``cost``.
+
+    ``prizes`` holds the eight tiers in published order: 6+strong, 6, 5+strong, ... 3.
+    ``ticket_strongs`` are zero-based. Every winning row is paid, as the rules say.
+    """
+    extra = np.zeros(7, dtype=np.int64)
+    winning = ahead = 0
+    for draw in draw_masks:
+        base = 0
+        hit = False
+        for i in range(len(ticket_masks)):
+            overlap = draw & ticket_masks[i]
+            if not _at_least_3(overlap):
+                continue
+            if not hit:
+                hit = True
+                extra[:] = 0
+            tier = 2 * (6 - _popcount(overlap))
+            base += prizes[tier + 1]
+            extra[ticket_strongs[i]] += prizes[tier] - prizes[tier + 1]
+        if hit:
+            for strong in range(7):
+                paid = base + extra[strong]
+                winning += paid > 0
+                ahead += paid > cost
+    return winning, ahead

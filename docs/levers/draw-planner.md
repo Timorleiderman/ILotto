@@ -79,7 +79,12 @@ Nothing here changes the first. The second is public information, and using it i
     Bonus draws attract more players, so pool prizes are shared among more winners. A prize
     is not a profit: the expected return of a row stays below its price.
 
+    The planner's 14-row form is built to win *something*. If you would rather win more than the
+    form costs, [finishing a draw ahead](finish-ahead.md) has a bonus form that does so in 18.30%
+    of draws instead of 12.10%, and wins any prize in 24.79% instead of 51.01%.
+
 ## Go deeper
 
 - Tests: `tests/test_draw_plan.py` parse saved result pages and check the rule.
-- Related: [coverage](../approaches/ticket-generators.md), [strong numbers](../ticket-chances.md).
+- Related: [coverage](../approaches/ticket-generators.md), [strong numbers](../ticket-chances.md),
+  [finishing a draw ahead](finish-ahead.md).
